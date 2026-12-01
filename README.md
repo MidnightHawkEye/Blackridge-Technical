@@ -1,6 +1,14 @@
-# Blackridge Technical
+# Blackridge Technical v1.0 – Release Candidate
 
-Die statische Website liegt im Stammverzeichnis dieses eigenständigen Projekts. Sie verwendet Schweizer Hochdeutsch und lädt ihre Bilder, Stylesheets, Icons und Skripte aus dem eigenen Ordner. DARIO.exe verweist in beiden Sprachversionen aus dem Projektbereich auf Blackridge.
+Die zweisprachige PC-Service-Website verwendet statisches HTML, CSS und JavaScript. Die freigegebene Website wird über GitHub Pages aus main im Stammverzeichnis ausgeliefert. Sie verwendet Schweizer Hochdeutsch und lädt ihre Bilder, Stylesheets, Icons und Skripte aus dem eigenen Ordner. DARIO.exe verweist in beiden Sprachversionen aus dem Projektbereich auf Blackridge.
+
+## Fehlerdiagnose & Troubleshooting in v1.0
+
+Das vierte Hauptangebot betrifft typische Hardware- und Softwareprobleme an privaten Windows-PCs. Die Erstdiagnose beginnt bei CHF 50.–. Die Diagnose wird separat verrechnet. Für weitere Arbeiten gibt es eine individuelle Offerte und die Arbeiten beginnen nach Freigabe. Der lokale FAQ-Assistent übernimmt den Diagnosepreis beim Build aus der Preisübersicht.
+
+**Vor der Freigabe des Angebots klären.** Das Kontaktformular ist für unverbindliche Anfragen eingerichtet. Bestätige, ab wann du die Leistung tatsächlich annimmst, wie Geräte übergeben werden und wie du Offerten und Zustimmungen dokumentierst. Kläre insbesondere die Abrechnung bei erfolgloser oder nicht eindeutiger Diagnose sowie die Freigabe und Abrechnung aufwendigerer Prüfungen. Der Assistent verweist bei Fragen zur Geräteübergabe an den Kontakt, da kein Übergabeweg festgelegt ist.
+
+**Textvorschlag für einen späteren Datenschutzhinweis zur Gerätebearbeitung.** «Bei der Diagnose und den vereinbarten Arbeiten kann ein Zugriff auf Daten oder Einstellungen auf Ihrem Gerät erforderlich sein. Ich bespreche den nötigen Zugriff und die Risiken vorab. Datenverändernde Arbeiten erfolgen nach Ihrer Zustimmung. Dateien werden nur mit Ihrer ausdrücklichen Freigabe gelöscht. Ich empfehle eine aktuelle Datensicherung.» Ergänze nach Klärung des tatsächlichen Ablaufs Angaben zu Zugriff, Diagnoseprotokollen und deren Aufbewahrung, etwaigen Kopien, Empfängern sowie zur Rückgabe und Löschung. [EDÖB zur Informationspflicht](https://www.edoeb.admin.ch/de/informationspflicht)
 
 | Datei | Inhalt |
 | --- | --- |
@@ -10,6 +18,9 @@ Die statische Website liegt im Stammverzeichnis dieses eigenständigen Projekts.
 | `ueber-mich/index.html` | Gründer, Blackridge Approach und persönliche Entwicklung |
 | `kontakt/index.html` | Kontaktformular, WhatsApp-Link und Projektstatus |
 | `datenschutz/index.html` | Datenschutzerklärung für Hosting, Formular und WhatsApp |
+| `impressum/index.html` | Impressum |
+| `en/` | Der englische Auftritt mit den entsprechenden Unterseiten |
+| `404.html` | Zweisprachige Fehlerseite mit sprachabhängiger Navigation |
 
 Alle Seiten verwenden `css/style.css` und `js/main.js`. Header und Footer stehen in den HTML-Dateien, damit Links und die Markierung der aktuellen Seite ohne JavaScript funktionieren. Bei Änderungen an der Navigation sind auch `impressum/index.html` und `datenschutz/index.html` zu berücksichtigen. Die früheren Adressen `impressum.html` und `datenschutz.html` führen zu den jeweiligen Seiten weiter.
 
@@ -90,7 +101,7 @@ Die Website stellt Dienstleistungen und Richtpreise vor und nimmt unverbindliche
 
 ## Veröffentlichung auf der eigenen Domain
 
-Die Schritte zur Domainfreigabe, GitHub Pages, DNS und zur späteren Umstellung der Portfolio-Links stehen im [Migrationsbericht](MIGRATION.md).
+Die Hosting- und DNS-Konfiguration ist im [Migrationsbericht](MIGRATION.md) dokumentiert. Das [Release-Audit](RELEASE-AUDIT.md) hält die Prüfungen, Korrekturen und offenen Schritte für v1.0 fest.
 
 ## Deutsche und englische Seiten pflegen
 
@@ -106,7 +117,7 @@ Der zweisprachige FAQ-Assistent wird über die gemeinsamen Blackridge-Skripte ge
 
 - Ergänze in `js/faq-data.mjs` einen Eintrag mit eindeutiger `id`, einer Kategorie, den deutschen und englischen Fragen und Antworten, typischen Begriffen in `terms` und den passenden internen `links`. Links bestehen aus dem Routenschlüssel und bei Bedarf einem vorhandenen Fragment, zum Beispiel `services#faq`. Die Liste `suggestions` bestimmt die Fragen beim Öffnen.
 - Verwende `weak` zusammen mit `context` für Begriffe, die erst in Verbindung mit einem PC-Thema aussagekräftig sind. `requires` kann zusätzliche Begriffsgruppen vorgeben, etwa für Anfragen zu mitgebrachten Teilen. `shortQueries` enthält vollständig übereinstimmende Kurzfragen.
-- Preise und die Leistungsübersicht im Assistenten stammen aus der Preis- und FAQ-Seite. Erzeuge nach Änderungen an den Seiten mit `node tools/build-languages.cjs` beide Sprachversionen und `js/faq-facts.mjs` neu. Die übrigen Chat-Antworten sind kurze Fassungen der veröffentlichten Inhalte. Bei Änderungen am Projektstatus diese Texte und bei einer Freigabe des Formulars auch dessen Konfiguration prüfen.
+- Preise und die Leistungsübersicht im Assistenten stammen aus der Preis- und FAQ-Seite. Die sechs Troubleshooting-Fragen und -Antworten pflegst du in `leistungen/index.html` und `tools/english.json`. Erzeuge danach mit `node tools/build-languages.cjs` die Sprachseiten und `js/faq-facts.mjs` neu. Der Assistent übernimmt diese sechs Texte beim Build. Fragen zu Reparaturkosten kombinieren den Einstiegspreis der Diagnose mit dem Abschnitt zur separaten Reparatur. Die übrigen Chat-Antworten sind kurze Fassungen der veröffentlichten Inhalte.
 - Führe `node --test tools/faq-assistant.test.cjs` aus. Der Test prüft unter anderem Fragevarianten, uneindeutige Themen, interne Ziele und den Abgleich der gemeinsamen Fakten.
 
 ## Circuit Challenge pflegen

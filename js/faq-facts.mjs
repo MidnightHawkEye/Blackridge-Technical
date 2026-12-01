@@ -5,6 +5,7 @@ export const facts = {
       "build": "Ab CHF 120.–",
       "advice": "CHF 50.– pro Stunde",
       "cleaning": "Ab CHF 70.–",
+      "diagnostics": "Ab CHF 50.–",
       "windows": "Ab CHF 60.–",
       "deepCleaning": "Ab CHF 120.–",
       "upgrade": "Ab CHF 50.–"
@@ -13,15 +14,43 @@ export const facts = {
       "Individuelle PC-Zusammenstellung und Zusammenbau",
       "PC-Kaufberatung und Hardwareauswahl",
       "PC-Innenreinigung und Wartung",
+      "Fehlerdiagnose & Troubleshooting",
       "Hardware-Upgrades",
       "Windows-Installation und grundlegende Einrichtung"
-    ]
+    ],
+    "troubleshooting": {
+      "diagnose": {
+        "question": "Welche Computerprobleme können Sie untersuchen?",
+        "answer": "Ich unterstütze Sie bei der Untersuchung typischer Hardware- und Softwareprobleme. Dazu gehören beispielsweise Computer, die nicht mehr starten, häufig abstürzen, überhitzen oder ungewöhnlich langsam arbeiten.\n\nDurch gezielte Prüfungen versuche ich, die Ursache des Problems möglichst genau einzugrenzen und eine passende Lösung zu finden."
+      },
+      "diagnosekosten": {
+        "question": "Was kostet eine Fehlerdiagnose?",
+        "answer": "Eine Erstdiagnose beginnt bei CHF 50.–.\n\nDabei untersuche ich das gemeldete Problem und führe geeignete grundlegende Prüfungen durch. Anschliessend bespreche ich mit Ihnen die Ergebnisse und mögliche weitere Schritte.\n\nSollte eine umfangreichere Untersuchung notwendig sein, informiere ich Sie vorab über den zusätzlichen Aufwand und die voraussichtlichen Kosten."
+      },
+      "reparaturkosten": {
+        "question": "Ist die Reparatur im Diagnosepreis enthalten?",
+        "answer": "Nein. Die Fehlerdiagnose und eine anschliessende Reparatur sind zwei separate Leistungen.\n\nFalls zusätzliche Arbeiten oder der Austausch von Hardware erforderlich sind, bespreche ich mit Ihnen zuerst die möglichen Lösungen und die damit verbundenen Kosten.\n\nErsatzteile und weiterführende Reparaturarbeiten werden separat verrechnet.\n\nZusätzliche kostenpflichtige Arbeiten führe ich ausschliesslich nach Ihrer Zustimmung durch."
+      },
+      "nicht-reparierbar": {
+        "question": "Können Sie jeden Computerfehler beheben?",
+        "answer": "Leider lässt sich nicht jeder Computerfehler vollständig beheben. In manchen Fällen ist eine Reparatur technisch nicht möglich oder wirtschaftlich nicht sinnvoll.\n\nNach der Untersuchung erkläre ich Ihnen, welche Probleme festgestellt wurden und welche Möglichkeiten zur Verfügung stehen.\n\nMein Ziel ist es, gemeinsam mit Ihnen eine technisch und wirtschaftlich sinnvolle Lösung zu finden.\n\nDie zuvor vereinbarten Diagnosekosten fallen grundsätzlich auch dann an, wenn keine Reparatur möglich ist."
+      },
+      "geraetedaten": {
+        "question": "Was passiert mit meinen persönlichen Daten?",
+        "answer": "Ich gehe sorgfältig mit Ihren persönlichen Daten um und beschränke die Untersuchungen auf das für die Fehlerdiagnose notwendige Mass.\n\nSollten Arbeiten erforderlich sein, bei denen gespeicherte Daten verändert werden oder verloren gehen könnten, bespreche ich das weitere Vorgehen zuerst mit Ihnen.\n\nGrundsätzlich empfehle ich Ihnen, vor einer Diagnose oder Reparatur eine aktuelle Datensicherung zu erstellen."
+      },
+      "diagnoseablauf": {
+        "question": "Wie läuft eine Fehlerdiagnose ab?",
+        "answer": "Zunächst besprechen wir das Problem und die Auffälligkeiten, die Sie an Ihrem Computer festgestellt haben.\n\nAnschliessend untersuche ich das System und versuche, die Fehlerursache durch gezielte Prüfungen einzugrenzen.\n\nNach der Diagnose erkläre ich Ihnen die Ergebnisse und bespreche mögliche Lösungen.\n\nFalls zusätzliche Reparaturen notwendig sind, erhalten Sie vor Beginn der Arbeiten eine Einschätzung des Aufwands und der damit verbundenen Kosten."
+      }
+    }
   },
   "en": {
     "prices": {
       "build": "From CHF 120.–",
       "advice": "CHF 50.– per hour",
       "cleaning": "From CHF 70.–",
+      "diagnostics": "From CHF 50.–",
       "windows": "From CHF 60.–",
       "deepCleaning": "From CHF 120.–",
       "upgrade": "From CHF 50.–"
@@ -30,8 +59,35 @@ export const facts = {
       "Custom PC planning and assembly",
       "PC buying advice and hardware selection",
       "PC interior cleaning and maintenance",
+      "PC Diagnostics & Troubleshooting",
       "Hardware upgrades",
       "Windows installation and basic setup"
-    ]
+    ],
+    "troubleshooting": {
+      "diagnose": {
+        "question": "What computer problems can you diagnose?",
+        "answer": "I can help you investigate common hardware and software problems, including computers that won't start, crash frequently, overheat or run unusually slowly.\n\nI run targeted checks to narrow down the cause as far as possible and look for a suitable solution."
+      },
+      "diagnosekosten": {
+        "question": "How much does a PC diagnosis cost?",
+        "answer": "An initial diagnosis starts at CHF 50.\n\nI look into the issue you've reported and run the relevant basic checks. After that, I'll talk you through my findings and discuss possible next steps with you.\n\nIf more extensive checks are needed, I'll let you know in advance what extra work is involved and what it's likely to cost."
+      },
+      "reparaturkosten": {
+        "question": "Is the repair included in the diagnostic fee?",
+        "answer": "No. Diagnostics and subsequent repairs are separate services.\n\nIf additional work or replacement hardware is needed, I'll first discuss your options and the costs involved with you.\n\nReplacement parts and further repair work are charged separately.\n\nI only carry out additional work that incurs a charge after you've given your approval."
+      },
+      "nicht-reparierbar": {
+        "question": "Can you fix every computer problem?",
+        "answer": "Unfortunately, some computer problems can't be fully fixed. Sometimes a repair isn't technically possible or wouldn't be worth the cost.\n\nAfter the checks, I'll explain what I found and talk you through the options available.\n\nMy aim is to find a solution with you that makes sense for both your computer and your budget.\n\nThe diagnostic fee we agreed on beforehand generally still applies if a repair isn't possible."
+      },
+      "geraetedaten": {
+        "question": "What happens to my personal data?",
+        "answer": "I handle your personal data carefully and limit my checks to what I need to diagnose the problem.\n\nIf any work could change your stored data or cause data loss, I'll discuss the next steps with you first.\n\nI recommend making an up-to-date backup before any diagnosis or repair."
+      },
+      "diagnoseablauf": {
+        "question": "How does the diagnostic process work?",
+        "answer": "We'll start by talking about the problem and what you've noticed about your computer.\n\nI'll then examine your system and run targeted checks to narrow down what's causing the problem.\n\nAfter the diagnosis, I'll explain my findings and discuss possible solutions with you.\n\nIf further repairs are needed, I'll explain the work involved and give you a cost estimate before starting."
+      }
+    }
   }
 };

@@ -45,6 +45,72 @@ test("ties show choices and unsupported questions do not select a topic", async 
   }
 });
 
+test("diagnostics, repairs and repair conditions resolve separately in both languages", async () => {
+  const { match } = await data;
+  const queries = {
+    diagnostics: [
+      "Mein PC startet nicht.", "Mein Computer fährt nicht hoch.", "Mein Computer stürzt ab.", "Mein PC wird zu heiss.",
+      "Habt ihr einen Troubleshooting-Service?", "Mein Computer zeigt einen Bluescreen.",
+      "My PC won’t boot.", "The screen is black.", "The PC has a black screen.", "My computer keeps crashing.",
+      "The PC overheats.", "PC ist langsam", "Windows-Probleme", "Hardwarefehler",
+    ],
+    "diagnostics-price": ["Was kostet eine Diagnose?", "What do diagnostics cost?", "Preis Fehlerdiagnose",
+      "Was kostet Troubleshooting?", "Diagnosepauschale", "Erstdiagnose", "Kosten für PC-Prüfung"],
+    repair: [
+      "Könnt ihr meinen PC reparieren?", "Ist die Reparatur im Preis enthalten?",
+      "Can you repair my PC?", "Are repairs included in the diagnostic fee?",
+      "Muss ich zuerst einer Reparatur zustimmen?", "Do I need to approve the repair first?",
+      "Muss ich die Ersatzteile selbst bezahlen?", "Are replacement parts included?",
+    ],
+    "repair-price": ["Was kostet die Fehlerbehebung?", "Was kostet es, meinen PC reparieren zu lassen?", "How much does a PC repair cost?"],
+    "repair-unavailable": ["Was passiert, wenn mein PC nicht reparierbar ist?", "What if my PC can't be repaired?"],
+    "device-data": ["Was passiert mit meinen persönlichen Daten?", "Should I back up my data?", "Dateien auf dem PC", "Datenverlust"],
+    "diagnostics-process": ["Wie läuft die Diagnose ab?", "Muss ich den Computer vorbeibringen?", "Was wird untersucht?",
+      "Was passiert nach der Diagnose?", "Do I have to bring my PC?", "What happens after diagnosis?"],
+    "diagnostics-scope": ["Repariert ihr Unternehmensserver?", "Do you offer professional data recovery?", "Do you repair a server?"],
+  };
+  for (const [id, questions] of Object.entries(queries)) {
+    for (const question of questions) {
+      assert.deepEqual(match(question).map(item => item.id), [id], question);
+    }
+  }
+  assert.deepEqual(match("Diagnose oder Reparatur?").map(item => item.id).sort(), ["diagnostics", "repair"]);
+});
+
+test("the diagnostics price is distinct from a repair quote", async () => {
+  const { entries, facts } = await data;
+  assert.equal(facts.de.prices.diagnostics, "Ab CHF 50.–");
+  assert.equal(facts.en.prices.diagnostics, "From CHF 50.–");
+  for (const language of ["de", "en"]) {
+    const diagnostic = entries.find(entry => entry.id === "diagnostics-price")[language].answer;
+    const repair = entries.find(entry => entry.id === "repair-price")[language].answer;
+    const price = facts[language].prices.diagnostics.match(/CHF \d+/)[0];
+    assert.ok(diagnostic.includes(price));
+    assert.ok(repair.includes(price));
+    assert.match(repair, /zwei separate Leistungen|separate services/);
+    assert.match(repair, /damit verbundenen Kosten|costs involved/);
+    assert.match(repair, /Zustimmung|approval/);
+  }
+});
+
+test("six troubleshooting answers are shared with the page and preserve paragraph boundaries", async () => {
+  const { entries, facts } = await data;
+  const mapping = { diagnostics: "diagnose", "diagnostics-price": "diagnosekosten", repair: "reparaturkosten",
+    "repair-unavailable": "nicht-reparierbar", "device-data": "geraetedaten", "diagnostics-process": "diagnoseablauf" };
+  for (const language of ["de", "en"]) {
+    assert.equal(Object.keys(facts[language].troubleshooting).length, 6);
+    for (const [intent, id] of Object.entries(mapping)) {
+      const { question, answer } = entries.find(entry => entry.id === intent)[language];
+      assert.deepEqual({ question, answer }, facts[language].troubleshooting[id]);
+      assert(answer.includes("\n\n"));
+      assert.match(answer, language === "de" ? /\bich\b/i : /\bI\b/u);
+    }
+    const process = entries.find(entry => entry.id === "diagnostics-process");
+    assert.ok(process.links.includes("contact#contact-channel"));
+    assert.doesNotMatch(process[language].answer, /vorbeibringen|einschicken|drop off|ship your/i);
+  }
+});
+
 test("all suggestions resolve, both languages point to existing routes and anchors", async () => {
   const { entries, match, routes, suggestions } = await data;
   const site = path.join(__dirname, "..");

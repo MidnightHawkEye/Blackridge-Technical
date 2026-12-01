@@ -2,6 +2,7 @@
 <html lang="de-CH">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://formspree.io; form-action 'none'; base-uri 'self'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Unverbindliche Richtpreise in CHF für die PC-Dienstleistungen von Blackridge Technical.">
   <meta name="theme-color" content="#0a0f16">
@@ -64,9 +65,11 @@
         <header class="section-heading" data-reveal="right">
           <h1 class="section-title section-title-marked" id="prices-title">Preise &amp; Konditionen</h1>
           <p class="price-subtitle">Transparente Preise. Individueller Service.</p>
-          <p class="section-description">Die aufgeführten Preise dienen als Orientierung für unsere Dienstleistungen. Da jeder Computer und jedes Anliegen individuelle Anforderungen mit sich bringt, können die tatsächlichen Kosten je nach Art und Umfang der Arbeiten variieren.
+          <p class="section-description">Die aufgeführten Preise dienen als Orientierung für meine Dienstleistungen. Da jeder Computer und jedes Anliegen individuelle Anforderungen mit sich bringt, können die tatsächlichen Kosten je nach Art und Umfang der Arbeiten variieren.
             <br>
-            <br> Vor Beginn der Arbeiten erhalten Sie eine transparente und unverbindliche Offerte. So wissen Sie genau, welche Leistungen erbracht werden und mit welchen Kosten Sie rechnen können. Zusätzliche Arbeiten erfolgen ausschliesslich nach vorheriger Absprache.</p>
+            <br> Vor Beginn der Arbeiten erhalten Sie eine transparente Offerte mit einer Übersicht der vorgesehenen Leistungen und Kosten.
+            <br>
+            <br> So können Sie in Ruhe entscheiden, ob Sie den Auftrag erteilen möchten. Zusätzliche Arbeiten führe ich ausschliesslich nach Ihrer Zustimmung durch.</p>
         </header>
 
         <div class="price-grid">
@@ -157,6 +160,37 @@
                   <li>Weitere Wartungsarbeiten</li>
                 </ul>
                 <p class="price-scope-note">Der Arbeitsumfang hängt von Bauweise, Verschmutzung und Zustand des Computers ab.</p>
+              </div>
+            </details>
+          </article>
+
+          <article class="price-card" data-reveal="up" data-reveal-step="3">
+            <span class="service-icon"><svg class="icon" aria-hidden="true"><use href="../assets/icons/icons.svg#search"></use></svg></span>
+            <h2 id="diagnose-preis">Fehlerdiagnose &amp; Troubleshooting</h2>
+            <p class="price-value"><span class="price-prefix">Ab CHF</span> <strong>50.–</strong></p>
+            <p class="price-description">Systematische Erstdiagnose von Hardware- und Softwareproblemen.</p>
+            <details class="price-scope" name="blackridge-leistungsumfang">
+              <summary aria-describedby="diagnose-preis">
+                <span class="price-scope-show">Leistungsumfang anzeigen</span>
+                <span class="price-scope-hide">Leistungsumfang ausblenden</span>
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons/icons.svg#chevron-down"></use></svg>
+              </summary>
+              <div class="price-scope-content">
+                <h3>Fehlerdiagnose – ab CHF 50.–</h3>
+                <ul>
+                  <li>Aufnahme der Fehlerbeschreibung</li>
+                  <li>Erste technische Prüfungen</li>
+                  <li>Eingrenzung möglicher Ursachen</li>
+                  <li>Einschätzung geeigneter Massnahmen</li>
+                </ul>
+                <h3>Fehlerbehebung – nach Offerte</h3>
+                <ul>
+                  <li>Weiterführende Reparaturmassnahmen</li>
+                  <li>Besprechung notwendiger Ersatzteile</li>
+                  <li>Vereinbarte Softwarekorrekturen</li>
+                  <li>Individuelle Aufwandseinschätzung</li>
+                </ul>
+                <p class="price-scope-note">Die Fehlerdiagnose wird unabhängig von einer allfälligen Reparatur verrechnet. Weiterführende Arbeiten und Ersatzteile sind nicht automatisch enthalten und werden vorab besprochen. Reparaturen erfolgen erst nach Ihrer Zustimmung.</p>
               </div>
             </details>
           </article>

@@ -27,6 +27,10 @@ const routes = {
   "datenschutz/": "en/privacy/",
 };
 const languages = { de: "de-CH", en: "en" };
+const securityMeta = '  <meta http-equiv="Content-Security-Policy" content="' +
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; " +
+  "connect-src 'self' https://formspree.io; form-action 'none'; base-uri 'self'; object-src 'none'" +
+  '">';
 const tokens = /<!--[\s\S]*?-->|<(?:"[^"]*"|'[^']*'|[^'">])+>|[^<]+/g;
 const translatable = /\b(aria-label|alt|title|placeholder|content)="([^"]*)"/g;
 const flatten = value => value.trim().replace(/\s+/g, " ");
@@ -144,18 +148,30 @@ function sitemap(indexable) {
   return ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">', ...entries, "</urlset>", ""].join("\n");
 }
 
+function addSecurityPolicy(source) {
+  return source.replace(/^  <meta http-equiv="Content-Security-Policy".*\n/m, "")
+    .replace(/^  <meta charset="utf-8">$/m, match => match + "\n" + securityMeta);
+}
+
 const generated = [];
 const indexable = [];
 for (const [de, en] of Object.entries(routes)) {
   const file = path.join(root, de, "index.html");
   const raw = fs.readFileSync(file, "utf8");
   const source = raw.replace(/\r\n/g, "\n")
+    .replace(/^  <meta http-equiv="Content-Security-Policy".*\n/m, "")
     .replace(/^  <!-- language-meta:start -->[\s\S]*?^  <!-- language-meta:end -->\n/m, "")
     .replace(/^      <!-- language-switch:start -->[\s\S]*?^      <!-- language-switch:end -->\n/m, "");
-  const german = addLanguageControls(source, "de", de, en);
+  const german = addSecurityPolicy(addLanguageControls(source, "de", de, en));
   if (!source.includes('name="robots" content="noindex"')) indexable.push(de);
   generated.push([file, raw.includes("\r\n") ? german.replace(/\n/g, "\r\n") : german]);
-  generated.push([path.join(root, en, "index.html"), addLanguageControls(translatePage(source, de, en), "en", de, en)]);
+  generated.push([path.join(root, en, "index.html"), addSecurityPolicy(addLanguageControls(translatePage(source, de, en), "en", de, en))]);
+}
+for (const relative of ["404.html", "impressum.html", "datenschutz.html"]) {
+  const file = path.join(root, relative);
+  const raw = fs.readFileSync(file, "utf8");
+  const output = addSecurityPolicy(raw.replace(/\r\n/g, "\n"));
+  generated.push([file, raw.includes("\r\n") ? output.replace(/\n/g, "\r\n") : output]);
 }
 generated.push([path.join(root, "sitemap.xml"), sitemap(indexable)]);
 generated.push([path.join(root, "robots.txt"), "User-agent: *\nAllow: /\n" +

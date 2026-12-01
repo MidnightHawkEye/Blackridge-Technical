@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://formspree.io; form-action 'none'; base-uri 'self'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Indicative prices in CHF for PC services from Blackridge Technical.">
   <meta name="theme-color" content="#0a0f16">
@@ -64,9 +65,11 @@
         <header class="section-heading" data-reveal="right">
           <h1 class="section-title section-title-marked" id="prices-title">Pricing &amp; Terms</h1>
           <p class="price-subtitle">Clear pricing. Personal service.</p>
-          <p class="section-description">The prices shown are a guide. Every computer and enquiry is different, so the actual cost can vary with the nature and scope of the work.
+          <p class="section-description">The prices shown are a guide to what I charge. Every computer and enquiry is different, so the final cost can vary with the type and scope of the work.
             <br>
-            <br> Before work begins, you receive a clear, no-obligation quote showing what is included and what it will cost. Additional work is carried out only by prior agreement.</p>
+            <br> Before I start, you'll receive a clear quote outlining the work I propose and what it will cost.
+            <br>
+            <br> You can then take your time to decide whether you'd like me to go ahead. I only carry out additional work with your approval.</p>
         </header>
 
         <div class="price-grid">
@@ -157,6 +160,37 @@
                   <li>Other maintenance work</li>
                 </ul>
                 <p class="price-scope-note">The scope depends on the computer's design, condition and level of dust buildup.</p>
+              </div>
+            </details>
+          </article>
+
+          <article class="price-card" data-reveal="up" data-reveal-step="3">
+            <span class="service-icon"><svg class="icon" aria-hidden="true"><use href="../../assets/icons/icons.svg#search"></use></svg></span>
+            <h2 id="diagnose-preis">PC Diagnostics &amp; Troubleshooting</h2>
+            <p class="price-value"><span class="price-prefix">From CHF</span> <strong>50.–</strong></p>
+            <p class="price-description">Systematic initial diagnostics for hardware and software problems.</p>
+            <details class="price-scope" name="blackridge-leistungsumfang">
+              <summary aria-describedby="diagnose-preis">
+                <span class="price-scope-show">Show Service Details</span>
+                <span class="price-scope-hide">Hide Service Details</span>
+                <svg class="icon" aria-hidden="true"><use href="../../assets/icons/icons.svg#chevron-down"></use></svg>
+              </summary>
+              <div class="price-scope-content">
+                <h3>Diagnostics from CHF 50</h3>
+                <ul>
+                  <li>Record the reported fault</li>
+                  <li>Initial technical checks</li>
+                  <li>Narrow down possible causes</li>
+                  <li>Assess suitable next steps</li>
+                </ul>
+                <h3>Repairs quoted individually</h3>
+                <ul>
+                  <li>Further repair work</li>
+                  <li>Discuss any spare parts needed</li>
+                  <li>Agreed software fixes</li>
+                  <li>Individual assessment of the work involved</li>
+                </ul>
+                <p class="price-scope-note">Diagnostics are charged separately from any repair. Additional work and spare parts are discussed in advance and quoted separately where applicable. Repairs only go ahead with your approval.</p>
               </div>
             </details>
           </article>

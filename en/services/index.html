@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://formspree.io; form-action 'none'; base-uri 'self'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="PC services from Blackridge Technical: custom builds, buying advice, hardware upgrades, cleaning and maintenance.">
+  <meta name="description" content="Blackridge Technical PC services: custom builds, purchase advice, cleaning, maintenance and diagnostics.">
   <meta name="theme-color" content="#0a0f16">
   <title>Services | Blackridge Technical</title>
   <link rel="icon" href="../../assets/logo/blackridge-favicon.png" type="image/png" sizes="64x64">
@@ -19,7 +20,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Blackridge Technical">
   <meta property="og:title" content="Services | Blackridge Technical">
-  <meta property="og:description" content="PC services from Blackridge Technical: custom builds, buying advice, hardware upgrades, cleaning and maintenance.">
+  <meta property="og:description" content="Blackridge Technical PC services: custom builds, purchase advice, cleaning, maintenance and diagnostics.">
   <meta property="og:locale" content="en_GB">
   <meta property="og:locale:alternate" content="de_CH">
   <!-- language-meta:end -->
@@ -63,7 +64,7 @@
       <div class="container">
         <header class="section-heading" data-reveal="left">
           <h1 class="section-title" id="services-title">Services</h1>
-          <p class="section-description">Personal PC service, from choosing components to maintenance.</p>
+          <p class="section-description">Personal PC services from choosing parts to diagnosing faults.</p>
         </header>
         <div class="services-grid">
           <article class="service-card" id="aufbau" aria-labelledby="aufbau-title" tabindex="-1" data-reveal="left">
@@ -111,6 +112,17 @@
               <a class="service-link" href="#reinigung">Learn more<span class="sr-only"> about PC cleaning and maintenance</span><svg class="icon summary-icon" aria-hidden="true"><use href="../../assets/icons/icons.svg#chevron-right"></use></svg></a>
             </div>
           </article>
+          <article class="service-card" data-reveal="up" data-reveal-step="3">
+            <div class="service-image service-image--test">
+              <img src="../../assets/images/pc-offenes-gehaeuse.webp" width="840" height="1120" alt="Open PC with a visible graphics card and cooling components" loading="lazy" decoding="async">
+            </div>
+            <div class="service-body">
+              <span class="service-icon"><svg class="icon" aria-hidden="true"><use href="../../assets/icons/icons.svg#search"></use></svg></span>
+              <h2 class="service-title">PC Diagnostics &amp; Troubleshooting</h2>
+              <p>Investigation of hardware and software problems to narrow down possible causes and identify ways to fix the issue.</p>
+              <a class="service-link" href="#fehlerdiagnose">Learn more<span class="sr-only"> about PC diagnostics and troubleshooting</span><svg class="icon summary-icon" aria-hidden="true"><use href="../../assets/icons/icons.svg#chevron-right"></use></svg></a>
+            </div>
+          </article>
         </div>
 
         <section class="feature-panel" id="reinigung" aria-labelledby="cleaning-title" tabindex="-1">
@@ -128,6 +140,40 @@
               <li><svg class="icon" aria-hidden="true"><use href="../../assets/icons/icons.svg#check"></use></svg>Optional: thermal paste replacement by arrangement</li>
             </ul>
             <a class="button button-primary" href="../contact/">Ask About PC Cleaning</a>
+          </div>
+        </section>
+
+        <section class="feature-panel diagnostics-panel" id="fehlerdiagnose" aria-labelledby="diagnostics-title" tabindex="-1">
+          <div class="feature-content" data-reveal="up">
+            <h2 id="diagnostics-title">PC Diagnostics &amp; Troubleshooting</h2>
+            <p>Does your PC fail to start, crash often or run unusually slowly?</p>
+            <p>I investigate common hardware and software issues on personal Windows PCs, from startup problems and blue screens to overheating and slow performance.</p>
+            <div class="diagnostics-steps">
+              <section aria-labelledby="diagnostics-step-title">
+                <h3 id="diagnostics-step-title">PC Diagnostics</h3>
+                <p><strong><a class="text-link" href="../pricing/#diagnose-preis">Diagnostics from CHF 50</a></strong></p>
+                <p>I check your system, narrow down possible causes and discuss my findings and next steps with you.</p>
+                <ul class="diagnostics-list">
+                  <li>Review the reported symptoms</li>
+                  <li>Run targeted hardware and system checks</li>
+                  <li>Narrow down causes and explain findings</li>
+                </ul>
+              </section>
+              <section id="fehlerbehebung" aria-labelledby="repairs-step-title" tabindex="-1">
+                <h3 id="repairs-step-title">Repair &amp; Troubleshooting</h3>
+                <p><strong>Repairs quoted individually</strong></p>
+                <p>If a repair is feasible and worthwhile, I'll discuss the work with you and prepare a tailored quote.</p>
+                <ul class="diagnostics-list">
+                  <li>Discuss repair options and costs</li>
+                  <li>Carry out extra work only with your approval</li>
+                  <li>Check the PC afterwards where technically possible</li>
+                </ul>
+                <p>Repairs and any parts needed are charged separately from diagnostics.</p>
+              </section>
+            </div>
+            <p>A diagnosis doesn't guarantee a repair. I'll tell you if I can't pinpoint the cause or a repair isn't worthwhile.</p>
+            <p>I discuss the steps and get your approval before work that could change or risk your data. I only delete files with your explicit permission. I recommend an up-to-date backup.</p>
+            <a class="button button-primary" href="../contact/">Ask about PC diagnostics</a>
           </div>
         </section>
       </div>
@@ -189,13 +235,13 @@
           </details>
           <details class="faq-item">
             <summary>Can I request a no-obligation quote?<svg class="icon summary-icon" aria-hidden="true"><use href="../../assets/icons/icons.svg#chevron-down"></use></svg></summary>
-            <div class="faq-answer"><p>Yes. Just tell me what you need using the  <a href="../contact/">contact form</a>. I’m happy to review enquiries about custom builds, hardware advice, cleaning or maintenance.
+            <div class="faq-answer"><p>Yes. Just tell me what you need using the  <a href="../contact/">contact form</a>. I am happy to review enquiries about PC builds, hardware advice, cleaning and maintenance, or diagnostics.
               <br> <br> I’ll prepare a tailored, no-obligation quote based on your requirements.
               <br> <br> We discuss the cost and scope before any work is agreed. Additional work is carried out only by prior agreement.</p></div>
           </details>
           <details class="faq-item" id="faq-service-list">
             <summary>What services does Blackridge Technical offer?<svg class="icon summary-icon" aria-hidden="true"><use href="../../assets/icons/icons.svg#chevron-down"></use></svg></summary>
-            <div class="faq-answer"><p><p>
+            <div class="faq-answer"><p>
                 Blackridge Technical focuses on personal IT services for computer hardware.
               </p>
 
@@ -205,13 +251,64 @@
                 <li>Custom PC planning and assembly</li>
                 <li>PC buying advice and hardware selection</li>
                 <li>PC interior cleaning and maintenance</li>
+                <li>PC Diagnostics &amp; Troubleshooting</li>
                 <li>Hardware upgrades</li>
                 <li>Windows installation and basic setup</li>
               </ul>
 
               <p>
                 The focus is on personal advice, careful work and clear costs.
-              </p></p></div>
+              </p></div>
+          </details>
+          <details class="faq-item" id="faq-diagnose">
+            <summary>What computer problems can you diagnose?<svg class="icon summary-icon" aria-hidden="true"><use href="../../assets/icons/icons.svg#chevron-down"></use></svg></summary>
+            <div class="faq-answer">
+              <p>I can help you investigate common hardware and software problems, including computers that won't start, crash frequently, overheat or run unusually slowly.</p>
+              <p>I run targeted checks to narrow down the cause as far as possible and look for a suitable solution.</p>
+            </div>
+          </details>
+          <details class="faq-item" id="faq-diagnosekosten">
+            <summary>How much does a PC diagnosis cost?<svg class="icon summary-icon" aria-hidden="true"><use href="../../assets/icons/icons.svg#chevron-down"></use></svg></summary>
+            <div class="faq-answer">
+              <p>An initial diagnosis starts at <strong>CHF 50</strong>.</p>
+              <p>I look into the issue you've reported and run the relevant basic checks. After that, I'll talk you through my findings and discuss possible next steps with you.</p>
+              <p>If more extensive checks are needed, I'll let you know in advance what extra work is involved and what it's likely to cost.</p>
+            </div>
+          </details>
+          <details class="faq-item" id="faq-reparaturkosten">
+            <summary>Is the repair included in the diagnostic fee?<svg class="icon summary-icon" aria-hidden="true"><use href="../../assets/icons/icons.svg#chevron-down"></use></svg></summary>
+            <div class="faq-answer">
+              <p>No. Diagnostics and subsequent repairs are separate services.</p>
+              <p>If additional work or replacement hardware is needed, I'll first discuss your options and the costs involved with you.</p>
+              <p>Replacement parts and further repair work are charged separately.</p>
+              <p><strong>I only carry out additional work that incurs a charge after you've given your approval.</strong></p>
+            </div>
+          </details>
+          <details class="faq-item" id="faq-nicht-reparierbar">
+            <summary>Can you fix every computer problem?<svg class="icon summary-icon" aria-hidden="true"><use href="../../assets/icons/icons.svg#chevron-down"></use></svg></summary>
+            <div class="faq-answer">
+              <p>Unfortunately, some computer problems can't be fully fixed. Sometimes a repair isn't technically possible or wouldn't be worth the cost.</p>
+              <p>After the checks, I'll explain what I found and talk you through the options available.</p>
+              <p>My aim is to find a solution with you that makes sense for both your computer and your budget.</p>
+              <p>The diagnostic fee we agreed on beforehand generally still applies if a repair isn't possible.</p>
+            </div>
+          </details>
+          <details class="faq-item" id="faq-geraetedaten">
+            <summary>What happens to my personal data?<svg class="icon summary-icon" aria-hidden="true"><use href="../../assets/icons/icons.svg#chevron-down"></use></svg></summary>
+            <div class="faq-answer">
+              <p>I handle your personal data carefully and limit my checks to what I need to diagnose the problem.</p>
+              <p>If any work could change your stored data or cause data loss, I'll discuss the next steps with you first.</p>
+              <p>I recommend making an up-to-date backup before any diagnosis or repair.</p>
+            </div>
+          </details>
+          <details class="faq-item" id="faq-diagnoseablauf">
+            <summary>How does the diagnostic process work?<svg class="icon summary-icon" aria-hidden="true"><use href="../../assets/icons/icons.svg#chevron-down"></use></svg></summary>
+            <div class="faq-answer">
+              <p>We'll start by talking about the problem and what you've noticed about your computer.</p>
+              <p>I'll then examine your system and run targeted checks to narrow down what's causing the problem.</p>
+              <p>After the diagnosis, I'll explain my findings and discuss possible solutions with you.</p>
+              <p>If further repairs are needed, I'll explain the work involved and give you a cost estimate before starting.</p>
+            </div>
           </details>
         </div>
       </div>
