@@ -27,6 +27,22 @@ const routes = {
   "datenschutz/": "en/privacy/",
 };
 const languages = { de: "de-CH", en: "en" };
+const shareImage = {
+  file: "assets/images/hero-setup-eisblau.webp",
+  type: "image/webp",
+  width: 1448,
+  height: 1086,
+  alt: {
+    de: "PC-Setup mit drei Monitoren, Mikrofon und blau beleuchtetem Computer.",
+    en: "PC setup with three monitors, a microphone and a blue-lit computer.",
+  },
+};
+const iconMarkup = [
+  '  <link rel="icon" href="/assets/logo/favicon-16x16.png" type="image/png" sizes="16x16">',
+  '  <link rel="icon" href="/assets/logo/favicon-32x32.png" type="image/png" sizes="32x32">',
+  '  <link rel="icon" href="/assets/logo/blackridge-favicon.png" type="image/png" sizes="64x64">',
+  '  <link rel="apple-touch-icon" href="/assets/logo/apple-touch-icon.png" sizes="180x180">',
+].join("\n");
 const securityMeta = '  <meta http-equiv="Content-Security-Policy" content="' +
   "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; " +
   "connect-src 'self' https://formspree.io; form-action 'none'; base-uri 'self'; object-src 'none'" +
@@ -101,7 +117,12 @@ function metadata(html, selected, de, en) {
     '<link rel="alternate" hreflang="en" href="' + absolute(en) + '">',
     '<link rel="alternate" hreflang="x-default" href="' + absolute(de) + '">',
     '<meta property="og:url" content="' + link + '">',
-    '<meta property="og:image" content="' + absolute("assets/images/hero-setup-eisblau.webp") + '">',
+    '<meta property="og:image" content="' + absolute(shareImage.file) + '">',
+    '<meta property="og:image:type" content="' + shareImage.type + '">',
+    '<meta property="og:image:width" content="' + shareImage.width + '">',
+    '<meta property="og:image:height" content="' + shareImage.height + '">',
+    '<meta property="og:image:alt" content="' + shareImage.alt[selected] + '">',
+    '<meta name="twitter:card" content="summary_large_image">',
   ];
   const preventIndexing = preview && !html.includes('name="robots" content="noindex"');
   return [
@@ -153,6 +174,12 @@ function addSecurityPolicy(source) {
     .replace(/^  <meta charset="utf-8">$/m, match => match + "\n" + securityMeta);
 }
 
+function addBrowserIcons(source) {
+  const icons = /^  <link rel="icon" [^>\n]+>(?:\n  <link rel="(?:icon|apple-touch-icon)" [^>\n]+>)*$/m;
+  if (!icons.test(source)) throw new Error("Missing browser icon links.");
+  return source.replace(icons, iconMarkup);
+}
+
 const generated = [];
 const indexable = [];
 for (const [de, en] of Object.entries(routes)) {
@@ -160,17 +187,21 @@ for (const [de, en] of Object.entries(routes)) {
   const raw = fs.readFileSync(file, "utf8");
   const source = raw.replace(/\r\n/g, "\n")
     .replace(/^  <meta http-equiv="Content-Security-Policy".*\n/m, "")
-    .replace(/^  <!-- language-meta:start -->[\s\S]*?^  <!-- language-meta:end -->\n/m, "")
+    .replace(/^  <!-- language-meta:start -->[\s\S]*?^  <!-- language-meta:end -->\n(?:[ \t]+\n)?/m, "")
     .replace(/^      <!-- language-switch:start -->[\s\S]*?^      <!-- language-switch:end -->\n/m, "");
-  const german = addSecurityPolicy(addLanguageControls(source, "de", de, en));
+  const german = addBrowserIcons(addSecurityPolicy(addLanguageControls(source, "de", de, en)));
   if (!source.includes('name="robots" content="noindex"')) indexable.push(de);
   generated.push([file, raw.includes("\r\n") ? german.replace(/\n/g, "\r\n") : german]);
-  generated.push([path.join(root, en, "index.html"), addSecurityPolicy(addLanguageControls(translatePage(source, de, en), "en", de, en))]);
+  const english = addLanguageControls(translatePage(source, de, en), "en", de, en);
+  generated.push([path.join(root, en, "index.html"), addBrowserIcons(addSecurityPolicy(english))]);
 }
 for (const relative of ["404.html", "impressum.html", "datenschutz.html"]) {
   const file = path.join(root, relative);
   const raw = fs.readFileSync(file, "utf8");
-  const output = addSecurityPolicy(raw.replace(/\r\n/g, "\n"));
+  let output = addBrowserIcons(addSecurityPolicy(raw.replace(/\r\n/g, "\n")));
+  if (!output.includes('name="theme-color"')) {
+    output = output.replace('<meta name="viewport" content="width=device-width, initial-scale=1">', '$&\n  <meta name="theme-color" content="#0a0f16">');
+  }
   generated.push([file, raw.includes("\r\n") ? output.replace(/\n/g, "\r\n") : output]);
 }
 generated.push([path.join(root, "sitemap.xml"), sitemap(indexable)]);

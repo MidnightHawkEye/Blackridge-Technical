@@ -98,6 +98,60 @@ test("HTTPS metadata, sitemap membership and the legacy aliases match the releas
   assert.ok(read("404.html").includes('<base href="/">'));
 });
 
+test("each canonical language page declares the actual Open Graph image and one set of page metadata", () => {
+  const image = fs.readFileSync(path.join(root, "assets/images/hero-setup-eisblau.webp"));
+  assert.equal(image.toString("ascii", 0, 4), "RIFF");
+  assert.equal(image.toString("ascii", 8, 16), "WEBPVP8 ");
+  assert.deepEqual([...image.subarray(23, 26)], [0x9d, 0x01, 0x2a]);
+  const width = image.readUInt16LE(26) & 0x3fff;
+  const height = image.readUInt16LE(28) & 0x3fff;
+
+  for (const [de, en] of pages) {
+    for (const [route, locale, alternate] of [[de, "de_CH", "en_GB"], [en, "en_GB", "de_CH"]]) {
+      const html = read(resolveFile(new URL(route, site)));
+      const head = html.split("</head>")[0];
+      assert.equal([...head.matchAll(/<link rel="canonical"/g)].length, domain === "BLACKRIDGE_DOMAIN" ? 0 : 1, route);
+      assert.equal([...head.matchAll(/<title>[^<]+<\/title>/g)].length, 1, route);
+      assert.equal([...head.matchAll(/<meta name="description" content="[^"]+">/g)].length, 1, route);
+      assert.doesNotMatch(head, /dario-exe\.ch\/blackridge(?:\/|["'])/, route);
+      const properties = [...head.matchAll(/<meta property="(og:[^"]+)" content="([^"]+)">/g)].map(([, key, value]) => [key, value]);
+      const og = new Map(properties);
+      assert.equal(og.size, properties.length, route);
+      assert.equal(og.get("og:locale"), locale);
+      assert.equal(og.get("og:locale:alternate"), alternate);
+      assert.equal(og.get("og:title"), head.match(/<title>([^<]+)<\/title>/)[1]);
+      assert.equal(og.get("og:description"), head.match(/<meta name="description" content="([^"]+)">/)[1]);
+      assert.equal(og.get("og:type"), "website");
+      assert.equal(og.get("og:site_name"), "Blackridge Technical");
+      if (domain === "BLACKRIDGE_DOMAIN") continue;
+      assert.equal(og.get("og:url"), new URL(route, site).href);
+      assert.equal(og.get("og:image"), new URL("/assets/images/hero-setup-eisblau.webp", site).href);
+      assert.equal(og.get("og:image:type"), "image/webp");
+      assert.equal(Number(og.get("og:image:width")), width);
+      assert.equal(Number(og.get("og:image:height")), height);
+      assert.match(og.get("og:image:alt"), locale === "de_CH" ? /drei Monitoren/ : /three monitors/);
+      assert.equal([...head.matchAll(/<meta name="twitter:card" content="summary_large_image">/g)].length, 1, route);
+    }
+  }
+});
+
+test("favicon and Apple Touch Icon links declare the actual PNG dimensions on every page", () => {
+  const expected = [["icon", 16], ["icon", 32], ["icon", 64], ["apple-touch-icon", 180]];
+  for (const file of files) {
+    if (!file.endsWith(".html")) continue;
+    const head = read(file).split("</head>")[0];
+    const icons = [...head.matchAll(/<link rel="(icon|apple-touch-icon)" href="([^"]+)"[^>]*sizes="(\d+)x\3">/g)];
+    assert.deepEqual(icons.map(([, rel, , size]) => [rel, Number(size)]), expected, file);
+    for (const [, , url, declaredSize] of icons) {
+      const image = fs.readFileSync(path.join(root, resolveFile(new URL(url, site))));
+      assert.deepEqual([...image.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+      assert.equal(image.toString("ascii", 12, 16), "IHDR");
+      assert.equal(image.readUInt32BE(16), Number(declaredSize), url);
+      assert.equal(image.readUInt32BE(20), Number(declaredSize), url);
+    }
+  }
+});
+
 test("browser pages enforce the same early CSP without inline scripts or styles", () => {
   const policies = new Set();
   for (const file of files) {
