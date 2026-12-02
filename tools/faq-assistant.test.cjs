@@ -4,6 +4,13 @@ const path = require("node:path");
 const { test } = require("node:test");
 const { getFacts } = require("./faq-facts.cjs");
 
+const conversationData = Promise.all([
+  import("../js/faq-data.mjs"), import("../js/faq-conversation.mjs"),
+]).then(([{ getFaqEntries, followUps }, { createConversation }]) => ({
+  make: (language = "de", now) => createConversation(getFaqEntries(true), language, now),
+  followUps,
+}));
+
 const data = Promise.all([
   import("../js/faq-data.mjs"),
   import("../js/faq-match.mjs"),
@@ -93,7 +100,7 @@ test("the diagnostics price is distinct from a repair quote", async () => {
   }
 });
 
-test("six troubleshooting answers are shared with the page and preserve paragraph boundaries", async () => {
+test("six troubleshooting answers quote the operator and preserve the source paragraphs", async () => {
   const { entries, facts } = await data;
   const mapping = { diagnostics: "diagnose", "diagnostics-price": "diagnosekosten", repair: "reparaturkosten",
     "repair-unavailable": "nicht-reparierbar", "device-data": "geraetedaten", "diagnostics-process": "diagnoseablauf" };
@@ -101,14 +108,61 @@ test("six troubleshooting answers are shared with the page and preserve paragrap
     assert.equal(Object.keys(facts[language].troubleshooting).length, 6);
     for (const [intent, id] of Object.entries(mapping)) {
       const { question, answer } = entries.find(entry => entry.id === intent)[language];
-      assert.deepEqual({ question, answer }, facts[language].troubleshooting[id]);
-      assert(answer.includes("\n\n"));
-      assert.match(answer, language === "de" ? /\bich\b/i : /\bI\b/u);
+      const source = facts[language].troubleshooting[id];
+      const [opening, closing] = language === "de" ? ["«", "»"] : ["“", "”"];
+      assert.equal(question, source.question);
+      assert.match(answer, /^Dario Hasler /);
+      assert.ok(answer.endsWith("\n\n" + opening + source.answer + closing));
     }
     const process = entries.find(entry => entry.id === "diagnostics-process");
     assert.ok(process.links.includes("contact#contact-channel"));
     assert.doesNotMatch(process[language].answer, /vorbeibringen|einschicken|drop off|ship your/i);
   }
+});
+
+test("repair, quote and purchase advice do not suggest unrelated services", async () => {
+  const { match } = await data;
+  for (const question of [
+    "Reparieren Sie Smartphones?",
+    "Was kostet die Reparatur meines Smartphones?",
+    "What does it cost to repair my phone?",
+    "Do you fix tablets?",
+    "Can you repair my PC and my phone?",
+    "Mein Handy startet nicht mehr.",
+    "Can I get a quote for a garden fence?",
+    "Was kostet eine Finanzberatung?",
+    "How much does financial advice cost?",
+    "Können Sie meinen Tisch zusammenbauen?",
+    "Can you assemble a bookshelf?",
+  ]) assert.deepEqual(match(question), [], question);
+});
+
+test("natural wording and independently recognised questions work in both languages", async () => {
+  const { match } = await data;
+  for (const [question, topics] of [
+    ["Ich möchte einen Gaming-PC.", ["build"]],
+    ["Mein PC ist sehr staubig.", ["cleaning"]],
+    ["Können Sie meinen Computer warten?", ["cleaning"]],
+    ["PC startet nich", ["diagnostics"]],
+    ["My computer is extremely slow.", ["diagnostics"]],
+    ["How does the diagnosis work?", ["diagnostics-process"]],
+    ["Was kostet eine PC-Reinigung und eine Fehlerdiagnose?", ["cleaning", "diagnostics-price"]],
+    ["What does a PC cleaning and a diagnosis cost?", ["cleaning", "diagnostics-price"]],
+    ["Ich brauche Beratung und einen Zusammenbau.", ["advice", "build"]],
+    ["I need buying advice and a custom build.", ["advice", "build"]],
+  ]) assert.deepEqual(match(question).map(entry => entry.id).sort(), topics, question);
+});
+
+test("chat privacy is distinct from data on the PC and cleaning process is distinct from price", async () => {
+  const { match } = await data;
+  for (const [question, topic] of [
+    ["Wie lange speichert der Chat meine Daten?", "chat-privacy"],
+    ["Does this chat store my personal data?", "chat-privacy"],
+    ["Soll ich vor einer Diagnose ein Backup erstellen?", "device-data"],
+    ["Wie läuft eine PC-Reinigung ab?", "cleaning-process"],
+    ["How does PC cleaning work?", "cleaning-process"],
+  ]) assert.deepEqual(match(question).map(entry => entry.id), [topic], question);
+  assert.deepEqual(match("Does this chat store my personal data?")[0].links, ["privacy"]);
 });
 
 test("all suggestions resolve, both languages point to existing routes and anchors", async () => {
@@ -141,4 +195,139 @@ test("prices and services match the rendered pages, and contact copy follows the
   assert.match(contact(false).en.answer, /currently paused/);
   assert.match(contact(true).de.answer, /Kontaktformular verwenden/);
   assert.match(contact(true).en.answer, /use the contact form/);
+});
+
+test("follow-up phrases resolve price, scope, process and repair in the current topic", async () => {
+  const { make } = await conversationData;
+  const de = make();
+  assert.match(de.reply("Mein PC startet nicht mehr.").text, /CHF 50/);
+  const repair = de.reply("Ist die Reparatur dabei?");
+  assert.deepEqual(repair.ids, ["repair"]);
+  assert.match(repair.text, /getrennte Leistungen/);
+  assert.match(repair.text, /Zustimmung/);
+  assert.deepEqual(de.reply("Bieten Sie PC-Reinigung an?").ids, ["cleaning"]);
+  assert.match(de.reply("Was kostet das?").text, /CHF 70/);
+  assert.deepEqual(de.reply("Was ist enthalten?").ids, ["cleaning-process"]);
+  assert.deepEqual(de.reply("Wie läuft das ab?").ids, ["cleaning-process"]);
+  assert.deepEqual(de.reply("Was kostet PC-Zusammenbau?").ids, ["build"]);
+  assert.match(de.reply("Was kostet das?").text, /CHF 120/);
+  assert.deepEqual(de.reply("Wo kann ich Kontakt aufnehmen?").ids, ["contact"]);
+  assert.deepEqual(de.reply("Wie lange speichert der Chat meine Daten?").ids, ["chat-privacy"]);
+  const en = make("en");
+  assert.deepEqual(en.reply("Do you offer PC cleaning?").ids, ["cleaning"]);
+  assert.match(en.reply("How much is it?").text, /PC interior cleaning: From CHF 70/);
+  assert.deepEqual(en.reply("What’s included?").ids, ["cleaning-process"]);
+  assert.deepEqual(en.reply("How does it work?").ids, ["cleaning-process"]);
+});
+
+test("context expires and can be cleared with reset or an unrelated question", async () => {
+  const { make } = await conversationData;
+  let time = 1000;
+  const bot = make("de", () => time);
+  bot.reply("PC-Reinigung");
+  assert.deepEqual(bot.reply("Was kostet das?").ids, ["cleaning"]);
+  time += 5 * 60_000 + 1;
+  assert.deepEqual(bot.reply("Was kostet das?").ids, ["pricing"]);
+  bot.reply("PC-Reinigung");
+  bot.reset();
+  assert.deepEqual(bot.reply("Was kostet das?").ids, ["pricing"]);
+  bot.reply("PC-Reinigung");
+  assert.equal(bot.reply("Wie ist das Wetter?").kind, "fallback");
+  assert.deepEqual(bot.reply("Was kostet das?").ids, ["pricing"]);
+  assert.deepEqual(make("en").reply("How much?").ids, ["pricing"]);
+});
+
+test("outside services, missing availability and markup take priority over the previous topic", async () => {
+  const { make } = await conversationData;
+  for (const [query, kind] of [
+    ["Reparieren Sie auch Smartphones?", "outside"],
+    ["Can you repair a tablet and clean my PC?", "outside"],
+    ["Can you develop an app and repair my PC?", "outside"],
+    ["Do you have any availability for PC cleaning?", "availability"],
+    ["<b>Was kostet die Diagnose?</b>", "fallback"],
+    ["<> & % !", "fallback"],
+  ]) {
+    const bot = make();
+    bot.reply("Fehlerdiagnose");
+    const result = bot.reply(query);
+    assert.equal(result.kind, kind, query);
+    assert.equal(result.ids, undefined, query);
+    assert.deepEqual(bot.reply("Was kostet das?").ids, ["pricing"]);
+  }
+  for (const query of ["Bieten Sie Datenrettung an?", "Do you offer penetration testing?",
+    "Können Sie meinen Unternehmensserver verwalten?"]) {
+    const bot = make();
+    bot.reply("Fehlerdiagnose");
+    assert.deepEqual(bot.reply(query).ids, ["diagnostics-scope"]);
+  }
+});
+
+test("uncertain questions get one targeted prompt and then a contact route", async () => {
+  const { make } = await conversationData;
+  const bot = make();
+  const help = bot.reply("Ich brauche Hilfe mit meinem Computer.");
+  assert.equal(help.kind, "help");
+  assert.deepEqual(help.choices.map(choice => choice.id), ["build", "cleaning", "diagnostics"]);
+  assert.equal(bot.reply("Ich bin mir nicht sicher.").kind, "contact");
+  const symptoms = bot.reply("Mein Computer macht Probleme.");
+  assert.equal(symptoms.kind, "symptoms");
+  assert.equal(new Set(symptoms.choices.map(choice => choice.label)).size, 3);
+  assert.deepEqual(bot.choose(symptoms.choices[0]).ids, ["diagnostics"]);
+  assert.equal(bot.reply("Diagnose oder Reparatur?").kind, "clarify");
+  assert.equal(bot.reply("Diagnose oder Reparatur?").kind, "contact");
+});
+
+test("follow-up choices in both languages point to supported FAQ answers", async () => {
+  const { make, followUps } = await conversationData;
+  for (const language of ["de", "en"]) {
+    for (const [name, choice] of Object.entries(followUps)) {
+      const bot = make(language);
+      assert.ok(choice[language], name);
+      assert.deepEqual(bot.choose(choice).ids, [choice.id]);
+    }
+    const diagnostic = make(language).reply("Fehlerdiagnose");
+    assert.deepEqual(diagnostic.choices.map(choice => choice.id), ["diagnostics-price", "repair", "contact"]);
+    assert.equal(diagnostic.choices[0].label, followUps.diagnosisPrice[language]);
+  }
+});
+
+test("locally recognised typos and colloquial wording preserve conservative matches", async () => {
+  const { make } = await conversationData;
+  for (const query of ["PC startet nich", "Computer kaputt", "Rechner geht ned", "bluscreen", "PC ZU HEISS?!",
+    "LÜFTER LAUT", "PC hängt ständig", "Computer friert ein", "pc wont start", "blue scren",
+    "computer keeps crashin", "pc too hot", "computer not working"]) {
+    assert.deepEqual(make().reply(query).ids, ["diagnostics"], query);
+  }
+  assert.deepEqual(make("en").reply("how much diagnostik").ids, ["diagnostics-price"]);
+  for (const query of ["p", "go", "ware", "How much is my flight?"]) {
+    assert.equal(make("en").reply(query).kind, "fallback", query);
+  }
+});
+
+test("clear combinations use shared prices, alternatives remain open and mixed topics stay cautious", async () => {
+  const { make } = await conversationData;
+  for (const [language, question] of [
+    ["de", "Was kostet eine PC-Reinigung und eine Fehlerdiagnose?"],
+    ["en", "How much does a PC cleaning and a diagnosis cost?"],
+  ]) {
+    const bot = make(language);
+    const answer = bot.reply(question);
+    assert.equal(answer.kind, "combined");
+    assert.deepEqual(answer.ids, ["cleaning", "diagnostics-price"]);
+    assert.deepEqual([...answer.text.matchAll(/CHF (\d+)/g)].map(match => match[1]), ["70", "50"]);
+    const followUp = bot.reply(language === "de" ? "Was kostet das?" : "How much is it?");
+    assert.equal(followUp.kind, "clarify");
+    assert.equal(followUp.choices.length, 2);
+  }
+  const build = make().reply("Können Sie einen PC zusammenbauen und mir vorher bei der Auswahl der Komponenten helfen?");
+  assert.equal(build.kind, "combined");
+  assert.deepEqual(build.ids, ["build", "advice"]);
+  const three = make().reply("Was kostet eine PC-Reinigung und eine Fehlerdiagnose und ein neuer PC?");
+  assert.equal(three.kind, "combined");
+  assert.equal(three.ids.length, 3);
+  const care = make().reply("Mein PC ist laut und wird sehr heiss. Kann man ihn reinigen oder muss er repariert werden?");
+  assert.equal(care.kind, "care");
+  assert.deepEqual(care.choices.map(choice => choice.id), ["cleaning", "diagnostics"]);
+  assert.equal(make("en").reply("Can you clean my PC and teach me to play chess?").kind, "complex");
+  assert.equal(make("en").reply("Can you clean my PC and do a diagnosis and teach me to play chess?").kind, "complex");
 });

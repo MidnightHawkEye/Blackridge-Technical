@@ -71,6 +71,15 @@
   animation: faq-panel-in .22s ease-out both;
 }
 
+.faq-assistant--keyboard .faq-assistant__launcher {
+  visibility: hidden;
+}
+
+.faq-assistant--keyboard .faq-assistant__panel {
+  bottom: 0;
+  height: clamp(0px, calc(var(--faq-visible-height) - var(--faq-bottom) - var(--faq-top)), 36.5rem);
+}
+
 .faq-assistant__header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -104,7 +113,8 @@
   font-size: .81rem;
 }
 
-.faq-assistant__close {
+.faq-assistant__close,
+.faq-assistant__reset {
   display: grid;
   place-items: center;
   min-width: 2.75rem;
@@ -116,11 +126,15 @@
   color: var(--muted);
 }
 
-.faq-assistant__close:hover {
+.faq-assistant__close:hover,
+.faq-assistant__reset:hover {
   color: var(--text);
   border-color: var(--line);
   background-color: var(--surface);
 }
+
+.faq-assistant__controls { display: flex; }
+.faq-assistant__reset-symbol { font-size: 1.45rem; line-height: 1; }
 
 .faq-assistant__log {
   display: flex;
@@ -239,8 +253,9 @@ body:has([data-menu-toggle][aria-expanded="true"]:not([hidden])) .faq-assistant 
 }
 
 @media (max-height: 35rem), (max-width: 36rem) {
-  .faq-assistant--keyboard .faq-assistant__header,
-  .faq-assistant--keyboard .faq-assistant__form { padding-block: .42rem; }
+  .faq-assistant--keyboard .faq-assistant__header { padding-block: .25rem; }
+  .faq-assistant--keyboard .faq-assistant__form { padding-block: .25rem; }
+  .faq-assistant--keyboard .faq-assistant__log { padding-block: .35rem; }
 }
 
 @keyframes faq-panel-in {
